@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Restaurant Menu</title>
+</head>
+<body>
+
+<h2>Restaurant Menu</h2>
+
+<!-- DISPLAY AREA -->
+<ul id="menu-display"></ul>
+
+<h3>Manager Panel</h3>
+
+<input type="text" id="foodName" placeholder="Food name">
+<br><br>
+
+<input type="number" id="foodPrice" placeholder="Price">
+<br><br>
+
+<button id="addBtn">Add to Menu</button>
+
+<p id="errorMsg"></p>
+
+<script>
+
+    // Step 1: Create an array with 3 food items
+    let menuItems = [
+        { name: "Akabenz", price: 5000 },
+        { name: "Pilau", price: 3000 },
+        { name: "Brochette", price: 2000 }
+    ];
+
+
+    // Step 2: Function to show menu on the screen
+    function displayMenu() {
+
+        // Clear the list first
+        document.getElementById("menu-display").innerHTML = "";
+
+        // Loop through the array
+        for (let i = 0; i < menuItems.length; i++) {
+
+            let item = menuItems[i];
+
+            // Add each food item as a list
+            document.getElementById("menu-display").innerHTML +=
+                "<li>" + item.name + " - " + item.price + " RWF</li>";
+        }
+    }
+
+
+    // Step 3: Function to add new food
+    function addNewItem() {
+
+        let name = document.getElementById("foodName").value;
+        let price = document.getElementById("foodPrice").value;
+
+        // Check if empty or invalid
+        if (name == "" || price <= 0) {
+
+            document.getElementById("errorMsg").innerText =
+                "Please enter correct food name and price!";
+            return;
+        }
+
+        // Create new object
+        let newFood = {
+            name: name,
+            price: price
+        };
+
+        // Add to array
+        menuItems.push(newFood);
+
+        // Clear error message
+        document.getElementById("errorMsg").innerText = "";
+
+        // Clear input boxes
+        document.getElementById("foodName").value = "";
+        document.getElementById("foodPrice").value = "";
+
+        // Show updated menu
+        displayMenu();
+    }
+
+
+    // Step 4: Connect button to function
+    document.getElementById("addBtn").onclick = addNewItem;
+
+
+    // Show menu when page loads
+    displayMenu();
+
+</script>
+
+</body>
+</html>

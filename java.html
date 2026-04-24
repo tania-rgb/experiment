@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+
+<body>
+
+  <ul data-menu-display=""></ul>
+
+  <input type="text " id="foodName" placeholder="enter menu item">
+  <input type="text" id="fooodprice" placeholder="enter the price">
+  <button type="submit" id="addbtn">Add to menu</button>
+  <p id="messg"></p>
+
+</body>
+</html> 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ <!-- <!DOCTYPE html> -->
+<!-- <html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+<ul id="menu_display"></ul>
+
+<input type="text" id="foodName" placeholder="foodname"><br><br>
+<input type="number" id="foodPrice" placeholder="price"><br><br>
+<button id="addBtn"> Add to Menu</button><br><br>
+ <p id="errorMsg">error messages </p>
+    
+   <script>
+     let item = [
+        {name:"AKABENZI ",price: 2000 ,},
+        {name:"pizza ", price: 5000,},
+        {name:"brouchette ", price: 12000}];
+     
+     const message= document.getElementById("menu_display")
+      let empty = "";
+      for(i= 0; i<3; i++){
+        empty=empty+ "<li>"+item[i].name+ item[i].price+ "frw</li> "
+      }
+      message.innerHTML = empty
+
+      let name = document.getElementById("foodName").value
+      let price = document.getElementById("foodPrice").value
+      if(price=="" || name =< "",) {
+
+      }
+
+      
+   </script>
+</body>
+</html> --> 
