@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>GreenRide Fleet Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<style>
+* {
+  box-sizing: border-box;
+  font-family: "Segoe UI", sans-serif;
+}
+
+body {
+  background-image: url(./img/green23.png);
+  margin: 0;
+  background-repeat: no-repeat;
+  background-size: cover;
+ 
+
+}
+
+.app {
+/* color: green; */
+  max-width: 1000px;
+  margin: auto;
+  padding: 20px;
+  
+}
+
+header {
+  display: flex;
+  align-items: center;
+  color: white;
+  margin-bottom: 20px;
+
+}
+header.log{
+  height: 50px;
+  width: 50px;
+}
+.main {
+  display: flex;
+  gap: 20px;
+  border-radius: 10px;
+  
+}
+
+.card {
+  flex: 1;
+  background:whitesmoke;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 4px 4px 12px black;
+}
+
+input, select {
+  width: 100%;
+  padding: 10px;
+  margin: 10px 0;
+}
+
+.checkbox {
+  display: flex;
+  gap: 10px;
+}
+
+.battery-bar {
+  height: 20px;
+  background: #ddd;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+
+#batteryLevel {
+  height: 100%;
+  width: 100%;
+  background: green;
+}
+
+.history {
+  margin-top: 20px;
+}
+
+.history ul {
+  list-style: none;
+  padding: 0;
+}
+
+.history li {
+  background: #f1f5f9;
+  padding: 10px;
+  margin: 5px 0;
+  border-radius: 6px;
+}
+.logo-box img{
+  width: 100px;
+  height: auto;
+}
+</style>
+
+<div class="app">
+ 
+
+  <header class="header">
+  <div class="logo-box">
+    <img src="./img/logos.png" alt="GreenRide Logo">
+  </div>
+
+  <div class="title-box">
+    <h1>GreenRide Fleet Manager</h1>
+    <p>Dispatcher Dashboard</p>
+  </div>
+</header>
+
+
+  <div class="main">
+
+    <!-- INPUT -->
+    <div class="card">
+      <h2>Trip Details</h2>
+
+      <label>Distance (km)</label>
+      <input type="number" id="distance" placeholder="Enter distance">
+
+      <label>Select Vehicle</label>
+      <select id="vehicle"></select>
+
+      <div class="checkbox">
+        <input type="checkbox" id="peak">
+        <label for="peak">Peak Hour (+20%)</label>
+      </div>
+
+    </div>
+
+    <!-- RESULTS -->
+    <div class="card">
+      <h2>Trip Status</h2>
+
+      <p>Fare: <strong id="fare">0 RWF</strong></p>
+      <p>Remaining Battery: <strong id="batteryText">--</strong></p>
+
+      <div class="battery-bar">
+        <div id="batteryLevel"></div>
+      </div>
+
+      <p id="statusMessage"></p>
+    </div>
+
+  </div>
+
+  <!-- HISTORY -->
+  <div class="card history">
+    <h2>Trip History</h2>
+    <ul id="historyList"></ul>
+  </div>
+
+</div>
+
+<script>
+const vehicles = [
+  { name: "Car A", battery: 90 },
+  { name: "Car B", battery: 60 },
+  { name: "Car C", battery: 40 }
+];
+
+const vehicleSelect = document.getElementById("vehicle");
+const distanceInput = document.getElementById("distance");
+const peakInput = document.getElementById("peak");
+
+// Populate vehicles
+vehicles.forEach((v, index) => {
+  let option = document.createElement("option");
+  option.value = index;
+  option.text = `${v.name} (${v.battery}%)`;
+  vehicleSelect.appendChild(option);
+});
+
+distanceInput.addEventListener("input", update);
+peakInput.addEventListener("change", update);
+vehicleSelect.addEventListener("change", update);
+
+function update() {
+  let distance = Number(distanceInput.value);
+  let vehicleIndex = vehicleSelect.value;
+
+  if (!distance || distance <= 0) return;
+
+  let vehicle = vehicles[vehicleIndex];
+
+  // Fare
+  let fare = distance * 500;
+  if (peakInput.checked) fare *= 1.2;
+
+  // Battery usage
+  let usage = distance * 2;
+  let remaining = vehicle.battery - usage;
+  if (remaining < 0) remaining = 0;
+
+  // Update UI
+  document.getElementById("fare").innerText = Math.round(fare) + " RWF";
+  document.getElementById("batteryText").innerText = remaining + "%";
+
+  let bar = document.getElementById("batteryLevel");
+  bar.style.width = remaining + "%";
+
+  let status = document.getElementById("statusMessage");
+
+  if (remaining < 20) {
+    bar.style.background = "red";
+    status.innerText = "⚠️ Not recommended! Choose another vehicle.";
+    status.style.color = "red";
+  } else if (remaining < 50) {
+    bar.style.background = "orange";
+    status.innerText = "Battery moderate";
+    status.style.color = "orange";
+  } else {
+    bar.style.background = "green";
+    status.innerText = "Ready for trip";
+    status.style.color = "green";
+  }
+
+  suggestBestVehicle(distance);
+}
+
+// Suggest best vehicle
+function suggestBestVehicle(distance) {
+  let best = vehicles.find(v => v.battery - (distance * 2) > 20);
+
+  if (best) {
+    document.getElementById("statusMessage").innerText += 
+      " | Suggested: " + best.name;
+  }
+}
+
+// Save trip history
+distanceInput.addEventListener("change", saveTrip);
+
+function saveTrip() {
+  let distance = distanceInput.value;
+  let vehicle = vehicles[vehicleSelect.value].name;
+
+  if (!distance) return;
+
+  let li = document.createElement("li");
+  li.innerText = `${vehicle} - ${distance}km trip`;
+
+  document.getElementById("historyList").appendChild(li);
+}
+
+</script>
+</body>
+</html>

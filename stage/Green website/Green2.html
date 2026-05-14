@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>GreenRide Fleet Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<style>
+body {
+  margin: 0;
+  font-family: "Segoe UI";
+  background: #0f172a;
+  color: white;
+}
+
+.app {
+  max-width: 900px;
+  margin: auto;
+  padding: 20px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.card {
+  background: white;
+  color: black;
+  padding: 20px;
+  margin-bottom: 15px;
+  border-radius: 10px;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  margin: 10px 0;
+}
+
+button {
+  padding: 10px;
+  width: 100%;
+  background: #16a34a;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.vehicle {
+  border: 1px solid #ddd;
+  padding: 10px;
+  margin: 10px 0;
+  border-radius: 8px;
+}
+
+.bar {
+  height: 10px;
+  background: #ddd;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+}
+
+</style>
+<div class="app">
+
+  <header>
+    <h1>GreenRide Fleet Manager</h1>
+    <p>Fleet Dispatch Dashboard</p>
+  </header>
+
+  <!-- INPUT PANEL -->
+  <div class="card">
+    <h2>New Trip</h2>
+
+    <input type="number" id="distance" placeholder="Enter distance (km)">
+    
+    <label>
+      <input type="checkbox" id="peak"> Peak Hour (+20%)
+    </label>
+
+    <button onclick="assignTrip()">Assign Trip</button>
+  </div>
+
+  <!-- FLEET DISPLAY -->
+  <div class="card">
+    <h2>Fleet Status</h2>
+    <div id="fleet"></div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="card">
+    <h2>Trip Result</h2>
+    <p id="resultText">No trip yet</p>
+  </div>
+
+</div>
+
+<script>
+let vehicles = [
+  { name: "Car A", battery: 90 },
+  { name: "Car B", battery: 65 },
+  { name: "Car C", battery: 40 }
+];
+
+function renderFleet() {
+  let fleetDiv = document.getElementById("fleet");
+  fleetDiv.innerHTML = "";
+
+  vehicles.forEach(v => {
+    let color = v.battery > 50 ? "green" : v.battery > 20 ? "orange" : "red";
+
+    fleetDiv.innerHTML += `
+      <div class="vehicle">
+        <strong>${v.name}</strong> (${v.battery}%)
+        <div class="bar">
+          <div class="fill" style="width:${v.battery}%; background:${color}"></div>
+        </div>
+      </div>
+    `;
+  });
+}
+
+function assignTrip() {
+  let distance = Number(document.getElementById("distance").value);
+  let peak = document.getElementById("peak").checked;
+
+  if (!distance || distance <= 0) {
+    alert("Enter valid distance");
+    return;
+  }
+
+  let bestVehicle = null;
+
+  vehicles.forEach(v => {
+    let remaining = v.battery - (distance * 2);
+    if (remaining > 20) {
+      if (!bestVehicle || v.battery > bestVehicle.battery) {
+        bestVehicle = v;
+      }
+    }
+  });
+
+  if (!bestVehicle) {
+    document.getElementById("resultText").innerText =
+      "❌ No vehicle available for this trip!";
+    return;
+  }
+
+  let fare = distance * 500;
+  if (peak) fare *= 1.2;
+
+  // simulate battery usage
+  bestVehicle.battery -= distance * 2;
+
+  document.getElementById("resultText").innerText =
+    `${bestVehicle.name} assigned | Fare: ${Math.round(fare)} RWF`;
+
+  renderFleet();
+}
+
+// initial render
+renderFleet();
+
+</script>
+</body>
+</html>
